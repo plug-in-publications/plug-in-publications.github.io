@@ -5,15 +5,20 @@
   <section class="flex flex-row flex-wrap justify-center pt-2 text-xl">
     {{ range . }}
       {{ with index $links . }}
+        {{/* Override: the theme's email button is a "reply to the site author" link (empty recipient
+             unless Author.email is set, and no URL). Make it a real share: blank recipient,
+             post title as subject, post URL in the body. %20 rather than + so clients show spaces. */}}
         {{ $isEmail := eq .icon "email" }}
+        {{ $href := printf .url $.Permalink $.Title }}
+        {{ if $isEmail }}
+          {{ $subject := replace (urlquery $.Title) "+" "%20" }}
+          {{ $body := replace (urlquery (printf "I thought you'd enjoy this post: %s" $.Permalink)) "+" "%20" }}
+          {{ $href = printf "mailto:?subject=%s&body=%s" $subject $body }}
+        {{ end }}
         <a
-          class="{{ cond $isEmail "email-link" "" }} m-1 rounded bg-neutral-300 p-1.5 text-neutral-700 hover:bg-primary-500 hover:text-neutral dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-primary-400 dark:hover:text-neutral-800"
-          target="_blank"
-          href="{{ cond $isEmail "#" (printf .url $.Permalink $.Title | safeURL) }}"
-          {{ if $isEmail }}
-            data-email="{{ $.Site.Params.Author.email | base64Encode }}"
-            data-subject="{{ replace (printf "Reply to %s" $.Title) "\"" "'" }}"
-          {{ end }}
+          class="m-1 rounded bg-neutral-300 p-1.5 text-neutral-700 hover:bg-primary-500 hover:text-neutral dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-primary-400 dark:hover:text-neutral-800"
+          {{ if not $isEmail }}target="_blank" rel="noopener"{{ end }}
+          href="{{ $href | safeURL }}"
           title="{{ i18n .title }}"
           aria-label="{{ i18n .title }}">
           {{ partial "icon.html" .icon }}
