@@ -11,3 +11,6 @@ node_modules
 
 # Hugo
 public
+
+# Local Claude Code skills (not part of the site)
+.claude/skills/site-content/
