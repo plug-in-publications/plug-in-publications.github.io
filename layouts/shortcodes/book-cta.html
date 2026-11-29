@@ -1,0 +1,3 @@
+{{/* Inline book call-to-action card, for dropping into the middle of a blog post.
+     Usage: {{< book-cta "mara-talks-kindly-to-herself" >}}   (folder name in content/books/) */}}
+{{- with .Get 0 -}}{{- partial "blog-books.html" (slice .) -}}{{- end -}}

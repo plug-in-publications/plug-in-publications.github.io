@@ -69,6 +69,54 @@
   {{- end -}}
   {{- $graph = $graph | append $book -}}
 
+{{- else if and (eq .Section "blog") .IsPage -}}
+  {{- /* Blog post: BlogPosting with named authors, feature image and keywords. */ -}}
+  {{- $postImage := "" -}}
+  {{- $images := .Resources.ByType "image" -}}
+  {{- range slice "*feature*" "*cover*" "*thumbnail*" -}}
+    {{- if not $postImage -}}{{- $postImage = $images.GetMatch . -}}{{- end -}}
+  {{- end -}}
+  {{- $author := dict "@id" (printf "%s#organization" site.Home.Permalink) -}}
+  {{- with .GetTerms "authors" -}}
+    {{- $people := slice -}}
+    {{- range . -}}
+      {{- $people = $people | append (dict "@type" "Person" "@id" (printf "%s#person" .Permalink) "name" .Title "url" .Permalink) -}}
+    {{- end -}}
+    {{- $author = cond (eq (len $people) 1) (index $people 0) $people -}}
+  {{- end -}}
+  {{- $post := dict
+      "@type" "BlogPosting"
+      "@id" (printf "%s#blogposting" .Permalink)
+      "headline" .Title
+      "url" .Permalink
+      "mainEntityOfPage" .Permalink
+      "author" $author
+      "publisher" (dict "@id" (printf "%s#organization" site.Home.Permalink))
+      "isPartOf" (dict "@id" (printf "%s#blog" (site.GetPage "/blog").Permalink))
+  -}}
+  {{- with .Description -}}{{- $post = merge $post (dict "description" .) -}}{{- end -}}
+  {{- with $lang -}}{{- $post = merge $post (dict "inLanguage" .) -}}{{- end -}}
+  {{- with $postImage -}}{{- $post = merge $post (dict "image" .Permalink) -}}{{- end -}}
+  {{- with .Params.categories -}}{{- $post = merge $post (dict "articleSection" (index . 0)) -}}{{- end -}}
+  {{- with .Params.tags -}}{{- $post = merge $post (dict "keywords" (delimit (uniq .) ", ")) -}}{{- end -}}
+  {{- if gt .WordCount 0 -}}{{- $post = merge $post (dict "wordCount" .WordCount) -}}{{- end -}}
+  {{- if not .PublishDate.IsZero -}}{{- $post = merge $post (dict "datePublished" (.PublishDate.Format $iso8601)) -}}{{- end -}}
+  {{- if not .Lastmod.IsZero -}}{{- $post = merge $post (dict "dateModified" (.Lastmod.Format $iso8601)) -}}{{- end -}}
+  {{- $graph = $graph | append $post -}}
+
+{{- else if and (eq .Section "blog") .IsSection -}}
+  {{- /* Blog index. */ -}}
+  {{- $blog := dict
+      "@type" "Blog"
+      "@id" (printf "%s#blog" .Permalink)
+      "name" .Title
+      "url" .Permalink
+      "publisher" (dict "@id" (printf "%s#organization" site.Home.Permalink))
+  -}}
+  {{- with .Description -}}{{- $blog = merge $blog (dict "description" .) -}}{{- end -}}
+  {{- with $lang -}}{{- $blog = merge $blog (dict "inLanguage" .) -}}{{- end -}}
+  {{- $graph = $graph | append $blog -}}
+
 {{- else if and (eq .Kind "term") (eq .Data.Plural "authors") -}}
   {{- $person := dict
       "@type" "Person"

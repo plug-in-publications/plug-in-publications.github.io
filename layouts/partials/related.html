@@ -1,5 +1,7 @@
 {{/* Override: only suggest pages from the same section (e.g. other books),
      never About/Contact or workshops. */}}
+{{/* Blog posts: promote the books named in front matter (`books: [...]`). */}}
+{{ if eq .Section "blog" }}{{ partial "blog-books.html" .Params.books }}{{ end }}
 {{ if .Params.showRelatedContent | default (.Site.Params.article.showRelatedContent | default false) }}
   {{ $pool := where .Site.RegularPages "Section" .Section }}
   {{ $related := $pool.Related . | first .Site.Params.article.relatedContentLimit }}

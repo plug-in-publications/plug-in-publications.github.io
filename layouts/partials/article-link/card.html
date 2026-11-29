@@ -58,6 +58,8 @@
   {{ $imageDetail := $page.Params.summary | default $page.Params.description }}
   {{ if eq $page.Type "workshops" }}
     {{ $imageAlt = printf "%s feature image" $page.Title }}
+  {{ else if eq $page.Section "blog" }}
+    {{ $imageAlt = $page.Title }}
   {{ else }}
     {{ $imageAlt = printf "%s book cover" $page.Title }}
   {{ end }}

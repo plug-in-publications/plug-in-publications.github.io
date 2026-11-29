@@ -1,0 +1,11 @@
+{{/* "From the blog" strip for the home page: the three newest posts. Renders nothing until a post exists. */}}
+{{ $posts := first 3 (where .Site.RegularPages "Section" "blog").ByPublishDate.Reverse }}
+{{ with $posts }}
+  <h2 class="mt-8 text-2xl font-extrabold mb-4">From the Blog</h2>
+  <section class="w-full grid gap-4 sm:grid-cols-2 md:grid-cols-3 mb-4">
+    {{ range . }}
+      {{ partial "article-link/card.html" . }}
+    {{ end }}
+  </section>
+  <p class="mb-10"><a class="text-primary-600 dark:text-primary-400 font-semibold hover:underline underline-offset-2" href="{{ "blog/" | relURL }}">Read all posts →</a></p>
+{{ end }}

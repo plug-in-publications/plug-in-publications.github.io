@@ -1,4 +1,5 @@
 {{ partial "new-releases.html" . }}
+{{ partial "blog-latest.html" . }}
 {{ $recentArticles := 5 }}
 {{ $showMoreLinkDest := "/posts/" }}
 {{ if .Site.Params.homepage.showRecent | default false }}
